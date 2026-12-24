@@ -1,3 +1,4 @@
+using CasCap.Hosting;
 using Microsoft.AspNetCore.SignalR.Client;
 using System.Security.Cryptography;
 

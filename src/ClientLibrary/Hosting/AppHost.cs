@@ -1,11 +1,11 @@
-using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using System.Reflection;
 
-namespace CasCap;
+namespace CasCap.Hosting;
 
-/// <summary>Composes and runs the second SignalR client process.</summary>
+/// <summary>Composes and runs a SignalR client worker host.</summary>
 public static class AppHost
 {
     /// <summary>Starts the client worker host.</summary>
