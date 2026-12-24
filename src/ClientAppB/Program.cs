@@ -1,24 +1,38 @@
-﻿using Microsoft.AspNetCore.SignalR.Client;
-using System;
+using Microsoft.AspNetCore.SignalR.Client;
 using System.Security.Cryptography;
-using System.Threading.Tasks;
+
 namespace CasCap;
 
-class Program : ProgramBase
+internal sealed class Program : ProgramBase
 {
-    private static async Task Main(string[] args)
+    private static Task<int> Main(string[] args) =>
+        AppHost.RunAsync(args, typeof(Program).Assembly, RunAsync);
+
+    private static async Task RunAsync(CancellationToken cancellationToken)
     {
-        //delay client startup to allow for hub to fully launch
-        await DelayStartup();
-
-        await Connect2Hub();
-
-        while (true)
+        try
         {
-            var msg = $"{AppDomain.CurrentDomain.FriendlyName} message sent @ {DateTime.UtcNow:HH:mm:ss.fff} (echo'd back)...";
-            await connection.InvokeAsync(nameof(serverMethod.SendMessage), msg + " (InvokeAsync)");//waits for a completion message from the server
-            await connection.SendAsync(nameof(serverMethod.SendMessage), msg + " (SendAsync)");//fire and forget
-            await Task.Delay(RandomNumberGenerator.GetInt32(0, 5) * 1000);
+            await DelayStartup(cancellationToken);
+            await Connect2Hub(cancellationToken);
+
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                var message = $"{AppDomain.CurrentDomain.FriendlyName} message sent @ {DateTime.UtcNow:HH:mm:ss.fff} (echo'd back)...";
+                await connection.InvokeAsync(
+                    nameof(serverMethod.SendMessage),
+                    $"{message} (InvokeAsync)",
+                    cancellationToken);
+                await connection.SendAsync(
+                    nameof(serverMethod.SendMessage),
+                    $"{message} (SendAsync)",
+                    cancellationToken);
+                await Task.Delay(RandomNumberGenerator.GetInt32(0, 5) * 1000, cancellationToken);
+            }
+        }
+        finally
+        {
+            if (connection is not null)
+                await connection.DisposeAsync();
         }
     }
 }
